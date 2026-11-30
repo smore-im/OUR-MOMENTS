@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OUR MOMENTS 관리자</title>
+<style>:root{--bg:#eef3f7;--p:#fff;--ink:#16243b;--line:#cfd9e4;--a:#e39a2d;color-scheme:light dark}@media(prefers-color-scheme:dark){:root{--bg:#0f1a2c;--p:#18263d;--ink:#eaf0f7;--line:#2b3c57}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif}main{max-width:980px;margin:0 auto;padding:16px}
+.c{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px;overflow-x:auto}h2{margin:0 0 8px;font-size:17px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+button,input{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}button{cursor:pointer}.pri{background:var(--a);border-color:var(--a);color:#2b1a02;font-weight:700}
+.bar{height:14px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--a)}.warn{color:#c0392b;font-weight:700}</style></head><body><main>
+<div class="c" id="login"><h2>관리자 로그인</h2><input type="password" id="pw" placeholder="비밀번호"> <button class="pri" id="go">들어가기</button></div>
+<div id="app" hidden></div></main>
+<script>
+var API="https://script.google.com/macros/s/AKfycbxYLPLvxGbkoP6H3tYvJESNBBXUTBsdi8xlFCA-cvuEzOiWYubScBOf7IN1OzMUk8wRJA/exec",pw=sessionStorage.getItem("pw")||"";
+function call(o){o.pw=pw;return fetch(API,{method:"POST",body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.err);return j})}
+function el(t,x,p){var e=document.createElement(t);if(x!=null)e.textContent=x;if(p)p.appendChild(e);return e}
+function gb(b){return(b/1073741824).toFixed(2)+"GB"}
+function table(p,head,rows,act){var t=el("table",null,p),h=el("tr",null,t);head.forEach(function(x){el("th",x,h)});
+  rows.forEach(function(r){var tr=el("tr",null,t);(act?r.slice(1):r).forEach(function(x){el("td",x,tr)});if(act){var td=el("td",null,tr);act(r,td)}});return t}
+function act(op,x,extra){return call(Object.assign({a:"adm",op:op},extra)).then(draw)}
+function draw(j){
+  var A=document.getElementById("app");A.hidden=false;document.getElementById("login").hidden=true;A.innerHTML="";
+  var c=el("div",null,A);c.className="c";el("h2","저장 용량 (마지막 '다시 받기' 이후)",c);
+  var b=el("div",null,c);b.className="bar";var i=el("i",null,b);i.style.width=Math.min(100,j.used/j.limit*100)+"%";
+  el("p",gb(j.used)+" / "+gb(j.limit)+" · 완료된 파일 "+j.files+"개"+(j.paused?" · ⛔ 접수 중지됨":""),c).className=j.paused?"warn":"";
+  var rb=el("button","SSD로 옮겼어요 → 다시 받기",c);rb.className="pri";rb.onclick=function(){if(confirm("파일을 옮기셨나요? 용량 계산을 0부터 다시 시작하고 접수를 재개해요."))act("resume",0,{})};
+  c=el("div",null,A);c.className="c";el("h2","반별 참여 현황 (파일 수)",c);
+  var rows=[1,2,3].map(function(g){var r=[g+"학년"];for(var k=1;k<=6;k++)r.push(j.grid[g+"학년 "+k+"반"]||0);return r});table(c,["","1반","2반","3반","4반","5반","6반"],rows);
+  c=el("div",null,A);c.className="c";el("h2","오프라인 예약 (취소하면 그 칸과 1인 1회가 다시 열려요)",c);
+  table(c,["일시","이름","장소","상태",""],j.bookings,function(r,td){
+    var e=el("button","장소 수정",td);e.onclick=function(){var v=prompt("장소를 수정하세요",r[3]);if(v)act("place",0,{row:r[0],place:v})};
+    var d=el("button","완료",td);d.onclick=function(){act("done",0,{row:r[0]})};
+    var x=el("button","취소",td);x.onclick=function(){if(confirm(r[2]+" 예약을 취소할까요?"))act("cancel",0,{row:r[0]})}});
+  c=el("div",null,A);c.className="c";el("h2","사람별 제출",c);table(c,["이름","소속","파일 수","용량"],j.people.map(function(p){return[p[0],p[1],p[2],gb(p[3])]}));
+  c=el("div",null,A);c.className="c";el("h2","인터뷰 신청",c);table(c,["신청","이름","학년·반","희망 시간","이야기"],j.interviews);
+}
+function enter(){call({a:"adm",op:"view"}).then(function(j){sessionStorage.setItem("pw",pw);draw(j)}).catch(function(e){sessionStorage.removeItem("pw");alert(e.message)})}
+document.getElementById("go").onclick=function(){pw=document.getElementById("pw").value;enter()};
+if(pw)enter();setInterval(function(){if(pw&&!document.getElementById("app").hidden)enter()},30000);
+</script></body></html>
