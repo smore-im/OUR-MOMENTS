@@ -234,7 +234,7 @@ var tt;
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},2600)}
 
 /* 업로드 */
-var API="여기에_웹앱_URL_붙여넣기";
+var API="https://script.google.com/macros/s/AKfycbxYLPLvxGbkoP6H3tYvJESNBBXUTBsdi8xlFCA-cvuEzOiWYubScBOf7IN1OzMUk8wRJA/exec";
 function call(o){return fetch(API,{method:"POST",body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.err||"오류");return j})}
 function p2(n){return("0"+n).slice(-2)}
 function put(url,f,prog){return new Promise(function(ok,no){var C=8*1048576,pos=0,tries=0;
